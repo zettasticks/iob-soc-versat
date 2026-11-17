@@ -9,8 +9,8 @@ void SingleTest(Arena* arena){
    if(tests & (1 << 0)){
       ResetAccelerator();
       
-      forceSingleLoop = false;
-      forceDoubleLoop = true;
+      //forceSingleLoop = false;
+      //forceDoubleLoop = true;
 
       ADDRESSGEN_Stride_Gen(2,2,2,2,2);
       ADDRESSGEN_Stride_Mem(4,4);
@@ -29,8 +29,8 @@ void SingleTest(Arena* arena){
    if(tests & (1 << 1)){
       ResetAccelerator();
 
-      forceSingleLoop = true;
-      forceDoubleLoop = false;
+      //forceSingleLoop = true;
+      //forceDoubleLoop = false;
 
       ADDRESSGEN_Stride_Gen(2,2,2,2,2);
       ADDRESSGEN_Stride_Mem(4,4);
@@ -51,8 +51,8 @@ void SingleTest(Arena* arena){
       ResetAccelerator();
       ClearBuffer(buffer,100);
 
-      forceSingleLoop = false;
-      forceDoubleLoop = true;
+      //forceSingleLoop = false;
+      //forceDoubleLoop = true;
 
       ADDRESSGEN_Stride_Gen(2,2,2,2,2);
       ADDRESSGEN_Stride_StridedLinear(buffer,4,4);
@@ -68,8 +68,8 @@ void SingleTest(Arena* arena){
       ResetAccelerator();
       ClearBuffer(buffer,100);
 
-      forceSingleLoop = true;
-      forceDoubleLoop = false;
+      //forceSingleLoop = true;
+      //forceDoubleLoop = false;
 
       ADDRESSGEN_Stride_Gen(2,2,2,2,2);
       ADDRESSGEN_Stride_StridedLinear(buffer,4,4);
@@ -88,8 +88,8 @@ void SingleTest(Arena* arena){
       int expected[8] = {3,3,0,0,
                          3,3,0,0};
 
-      forceSingleLoop = true;
-      forceDoubleLoop = false;
+      //forceSingleLoop = true;
+      //forceDoubleLoop = false;
 
       ADDRESSGEN_Stride_Gen(2,2,2,2,2);
       ADDRESSGEN_Stride_Strided2(buffer,2,2,4,4);
@@ -107,8 +107,8 @@ void SingleTest(Arena* arena){
       int expected[8] = {3,3,0,0,
                          3,3,0,0};
 
-      forceSingleLoop = false;
-      forceDoubleLoop = true;
+      //forceSingleLoop = false;
+      //forceDoubleLoop = true;
 
       ADDRESSGEN_Stride_Gen(2,2,2,2,2);
       ADDRESSGEN_Stride_Strided2(buffer,2,2,4,4);

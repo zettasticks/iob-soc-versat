@@ -3,6 +3,40 @@
 #define MAX_SIZE 1000
 #define VALUES 8
 
+/*
+
+TEST_INFO
+
+SPEC_START
+
+module ADDRESSGEN_Advanced(){
+   VRead read;
+   Mem output;
+#
+   read -> output;
+##
+   config Read(addr: Buffer,var1,var2,var3,var4){
+      for y 0..var1 {
+         for x 0..var2 {
+            read = addr[var3 * x + var4 * y];
+         }
+      }
+   }
+
+   config Mem(width){
+      for x 0..width {
+         output.in0 = x;
+      }
+   }
+}
+
+SPEC_END
+
+
+
+
+*/
+
 void SingleTest(Arena* arena){
    int expectedValues[] = {10,20,30,40,50,60,70,80};
    int* buffer = (int*) PushBytes(arena,sizeof(int) * MAX_SIZE);
@@ -25,7 +59,7 @@ void SingleTest(Arena* arena){
 
       ClearCache(buffer);
       RunAccelerator(3);
-      
+
       int result[VALUES];
       for(int i = 0; i < VALUES; i++){
          result[i] = VersatUnitRead(TOP_output_addr,i);

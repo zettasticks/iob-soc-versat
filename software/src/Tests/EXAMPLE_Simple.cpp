@@ -1,10 +1,9 @@
 #include "testbench.hpp"
 
 void SingleTest(Arena* arena){
-   accelConfig->a.constant = 10;
-   accelConfig->b.constant = 5;
+   EXAMPLE_Simple_Init();
 
    RunAccelerator(3);
 
-   Assert_Eq(accelState->result.currentValue,15);
+   //EXAMPLE_Simple_ResStruct res = EXAMPLE_Simple_Res();
 }

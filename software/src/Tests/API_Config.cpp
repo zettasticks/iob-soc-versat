@@ -24,25 +24,26 @@
 
 void SingleTest(Arena* arena){
    int buffer = 5;
-
-   int output = 123;
+   int* output = (int*) PushBytes(arena,sizeof(int));
 
    API_Config_InitMem();
    API_Config_Simple(1);
    API_Config_VRead(&buffer,1);
-   API_Config_VWrite(&output,1);
+   API_Config_VWrite(output,1);
 
    API_Config_Mem(&buffer);
 
    RunAccelerator(3);
 
+   ClearCache(arena->mem);
+
    API_Config_Result_Struct r = API_Config_Result();
 
    printf("%d\n",r.res);
    printf("%d\n",r.res2);
-   printf("%d\n",output);
+   printf("%d\n",*output);
 
    Assert_Eq(r.res,1);
    Assert_Eq(r.res2,5);
-   Assert_Eq(output,5);
+   Assert_Eq(*output,5);
 }

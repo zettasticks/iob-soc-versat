@@ -23,12 +23,12 @@
 */
 
 void SingleTest(Arena* arena){
-   API_Config_Simple(1);
+   API_MERGE_Config_Test();
 
    RunAccelerator(3);
 
-   API_Config_Result_Struct r = API_Config_Result();
+   API_MERGE_Config_Result_Struct r = API_MERGE_Config_Result();
 
-   printf("%d\n",r.res);
-   Assert_Eq(r.res,1);
+   printf("%d\n",r.res.res);
+   Assert_Eq(r.res.res,5);
 }

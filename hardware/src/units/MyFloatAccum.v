@@ -20,7 +20,7 @@ module MyFloatAccum #(
 
    (* versat_latency = 4 *) output reg [31:0] out0,
 
-   input [DELAY_W-1:0] delay0
+   input [DELAY_W-1:0] delay_in0
 );
 
    reg [31:0] delay;
@@ -29,7 +29,7 @@ module MyFloatAccum #(
       if (rst) begin
          delay <= 0;
       end else if (run) begin
-         delay <= {25'h0,delay0};
+         delay <= {25'h0,delay_in0};
       end else if (|delay) begin
          delay <= delay - 1;
       end else begin

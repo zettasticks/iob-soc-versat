@@ -18,7 +18,7 @@ module xunitM #(
     (* versat_latency = 17 *) output reg [31:0] out0,
 
     //configurations
-    input [DELAY_W-1:0]         delay0 // Encodes delay
+    input [DELAY_W-1:0]         delay_in0 // Encodes delay
     );
 
 assign done = 1'b1;
@@ -79,7 +79,7 @@ begin
       for(i = 0; i < 16; i = i + 1) 
          w[i] <= 0;
    end else if(run) begin
-      delay <= delay0; // wait delay0 cycles for valid input data
+      delay <= delay_in0; // wait delay_in0 cycles for valid input data
       latency <= 5'h11; // cycles from valid input to valid output
    end else if (|delay) begin
      delay <= delay - 1;

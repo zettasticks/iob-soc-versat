@@ -42,6 +42,7 @@ IOB_SOC_VERSAT_FW_SRC+=src/iob_soc_versat_firmware.c
 IOB_SOC_VERSAT_FW_SRC+=src/printf.c
 
 # PERIPHERAL SOURCES
+IOB_SOC_VERSAT_FW_SRC+=iob_versat.c
 IOB_SOC_VERSAT_FW_SRC+=$(wildcard src/iob-*.c)
 IOB_SOC_VERSAT_FW_SRC+=$(filter-out %_emul.c, $(wildcard src/*swreg*.c))
 

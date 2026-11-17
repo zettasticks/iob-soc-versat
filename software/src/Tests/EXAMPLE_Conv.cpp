@@ -35,7 +35,12 @@ void SingleTest(Arena* arena){
 
    accelConfig->myAccum.strideMinusOne = stride - 1;
 
+   printf("We gonna call run accelerator\n");
+
    RunAccelerator(3);
+
+   printf("Finish accelerator run\n");
+
    ClearCache(buffer);
 
    float expected = CalculateConv(features,weights,3);

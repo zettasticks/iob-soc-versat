@@ -11,7 +11,7 @@ module Accum(
    output [31:0]           out0,      
 
    input [6:0]             duty,
-   input [6:0]             delay0
+   input [6:0]             delay_in0
    );
 
 reg [6:0] delay;
@@ -25,7 +25,7 @@ always @(posedge clk, posedge rst) begin
       delay <= 0;
       working <= 0;
    end else if (run) begin
-      delay <= delay0;
+      delay <= delay_in0;
       working <= 0;
    end else if (|delay) begin
       delay <= delay - 1;

@@ -9,7 +9,11 @@ void SingleTest(Arena* arena){
    width.max = 8;
    width.order = 1;
 
-   int size = API_TransferSize_Simple_Size(data,buffer,1<<15,&width);
+   int size = API_TransferSize_Simple_Size(1<<15,&width);
+   Assert_Eq(size,4);
+   Assert_Eq(width.value,1);
 
-   printf("%d %d\n",size,width.value);
+   int size2 = API_TransferSize_Simple_Size(1<<4,&width);
+   Assert_Eq(size2,1024);
+   Assert_Eq(width.value,8);
 }

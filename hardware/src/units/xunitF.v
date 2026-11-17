@@ -35,7 +35,7 @@ module xunitF #(
     (* versat_latency = 16 *) output [31:0] out7,
 
     //configurations
-    input [DELAY_W-1:0]         delay0 // Encodes delay
+    input [DELAY_W-1:0]         delay_in0 // Encodes delay
     );
 
 reg [DELAY_W-1:0] delay;
@@ -113,7 +113,7 @@ begin
       g <= 0;
       h <= 0;
    end else if(run) begin
-      delay <= delay0;
+      delay <= delay_in0;
       working <= 0;
    end else if(!working && running) begin
       if(delay == 0) begin

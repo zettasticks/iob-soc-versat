@@ -12,8 +12,6 @@ BOARD ?= AES-KU040-DB-G
 
 DISABLE_LINT:=1
 
-FAST_COMPILE_VERSAT := $(MAKE) -C ./submodules/VERSAT -j 8 versat
-
 LIB_DIR:=submodules/IOBSOC/submodules/LIB
 include $(LIB_DIR)/setup.mk
 
@@ -45,7 +43,7 @@ SETUP_ARGS+=$(VERSAT_PARAMS)
 SETUP_ARGS+=AXI_DATA_W=$(AXI_DATA_W)
 
 #
-# TODO: This approach to testing stuff is becoming really clubersome. The Python -> Makefile -> Python flow is not very good and 
+# TODO: This approach to testing stuff is becoming really clubersome. The Python -> Makefile -> Python flow is not very good
 #
 
 TEST_FOLDER_TEMP :=../$(CORE)_V0.70_$(TEST)
@@ -63,13 +61,12 @@ TEST_FOLDER_TEMP := $(TEST_FOLDER_TEMP)_b256
 endif
 
 ifneq ($(CUSTOM_FOLDER_NAME),)
-TEST_FOLDER_TEMP := $(CUSTOM_FOLDER_NAME)	
+TEST_FOLDER_TEMP := $(CUSTOM_FOLDER_NAME)
 endif
 
 TEST_FOLDER := $(abspath $(TEST_FOLDER_TEMP))
 
-
-EXTRA_VERSAT_ARGS:=--debug
+EXTRA_VERSAT_ARGS+=--debug
 
 ifneq ($(DO_PROFILE),)
 EXTRA_VERSAT_ARGS+=--profile
@@ -92,7 +89,7 @@ setup:
 setup_pc:
 	+nix-shell --run 'make build-setup SETUP_ARGS="$(SETUP_ARGS)"'
 
-pc-emul-run:
+pc-emul-run: fast-compile-versat
 	+nix-shell --run 'make setup_pc && make -C $(TEST_FOLDER)/ pc-emul-run'
 
 fpga-run:
@@ -112,7 +109,7 @@ fpga-run-only:
 
 # Fast rules need to run inside nix-shell otherwise we have linker problems from different compiler versions
 fast-compile-versat:
-	cd ./submodules/VERSAT ; $(MAKE) -j 8 versat
+	cd ./submodules/VERSAT ; ./build.sh
 
 fast-setup: fast-compile-versat
 	cp ./software/src/Tests/testbench.hpp $(TEST_FOLDER)/software/src/testbench.hpp
@@ -133,7 +130,7 @@ test-folder:
 
 versat-only:
 	mkdir -p $(TEST_FOLDER)/
-	cd ./submodules/VERSAT ; $(MAKE) -j 8 versat
+	cd ./submodules/VERSAT ; ./build.sh
 	cd ./submodules/VERSAT ; $(VERSAT_CALL) $(VERSAT_ARGUMENTS)
 
 test-clean:

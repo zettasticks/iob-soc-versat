@@ -23,9 +23,9 @@ void SingleTest(Arena* arena){
                        7.0f,8.0f,9.0f};
 #endif
 
-   int kernelSize = 4;
-   int imageSize = 4;
-   int xSize = 1;
+   int kernelSize = 3;
+   int imageSize = 3;
+   int xSize = 2;
 
 #if 1
    float features[] = {1.0f,2.0f,3.0f,4.0f,
