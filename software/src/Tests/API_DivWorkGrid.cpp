@@ -13,16 +13,6 @@ void CalculateConv(float* output,float* features,float* weights,int size,int ima
 }
 
 void SingleTest(Arena* arena){
-#if 0
-   float features[] = {1.0f,2.0f,3.0f,
-                       4.0f,5.0f,6.0f,
-                       7.0f,8.0f,9.0f};
-
-   float weights[] = {1.0f,2.0f,3.0f,
-                       4.0f,5.0f,6.0f,
-                       7.0f,8.0f,9.0f};
-#endif
-
    int kernelSize = 3;
    int imageSize = 3;
    int xSize = 2;
@@ -39,11 +29,11 @@ void SingleTest(Arena* arena){
                        13.0f,14.0f,15.0f,16.0f};
 #endif
 
-   float* buffer = (float*) PushBytes(arena,sizeof(float) * 2);
-   ClearBuffer((int*) buffer,2);
+   float* computedVersat = (float*) PushBytes(arena,sizeof(float) * 2);
+   ClearBuffer((int*) computedVersat,2);
 
-  float* buffer2 = (float*) PushBytes(arena,sizeof(float) * 2);
-   ClearBuffer((int*) buffer,2);
+   float* computedSoft = (float*) PushBytes(arena,sizeof(float) * 2);
+   ClearBuffer((int*) computedSoft,2);
 
    int kernelW = kernelSize;
    int kernelH = kernelSize;
@@ -52,18 +42,18 @@ void SingleTest(Arena* arena){
 
    API_DivWorkGrid_Conv(features,kernelW,kernelH,imageSize,xSize);
    API_DivWorkGrid_Weight(weights,kernelW,kernelH,xSize);
-   API_DivWorkGrid_Out(buffer,2,kernelW,kernelH);
+   API_DivWorkGrid_Out(computedVersat,2,kernelW,kernelH);
 
    RunAccelerator(3);
-   ClearCache(buffer);
+   ClearCache(computedVersat);
 
    for(int x = 0; x < xSize; x++){
-      CalculateConv(buffer2,features,weights,kernelSize,imageSize,x);
+      CalculateConv(computedSoft,features,weights,kernelSize,imageSize,x);
    }
-   CalculateConv(buffer2,features,weights,kernelSize,imageSize,0);
+   CalculateConv(computedSoft,features,weights,kernelSize,imageSize,0);
 
    for(int x = 0; x < xSize; x++){
-      printf("%f %f\n",buffer2[x],buffer[x]);
-      Assert_Eq(buffer2[x],buffer[x]);
+      printf("%f %f\n",computedSoft[x],computedVersat[x]);
+      Assert_Eq(computedSoft[x],computedVersat[x]);
    }
 }

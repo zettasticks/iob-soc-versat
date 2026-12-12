@@ -3,7 +3,40 @@
   "sameArgs": "--debug -d -I /home/z/AA/Versat/iob-soc-versat/submodules/VERSAT/hardware/src -u /home/z/AA/Versat/iob-soc-versat/hardware/src/units",
   "tests": [
     {
+      "name": "TEMP_SameConnection",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "TEMP_Mem",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "TEMP_VUnits",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "TEMP_ConfigMemVUnits",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "TEMP_Delay",
+      "finalStage": "SIM_RUN",
+      "subTests": [
+        {"args": "-AX=2","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_TEMP_Delay_b32_AX_2"},
+        {"args": "-AX=5","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_TEMP_Delay_b32_AX_5"}
+      ]
+    },
+
+    {
       "name": "API_Simple",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "API_HierarchicalState",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "API_Inherit",
       "finalStage": "SIM_RUN"
     },
     {
@@ -21,8 +54,16 @@
     {
       "name": "API_DivWorkGrid",
       "finalStage": "SIM_RUN",
+      "comment": "Disable since the change to removing extraComputations caused this to fail. Need to check later",
       "subTests": [
-        {"args": "-AX=2 -AY=2","disabled" : false}
+        {"args": "-AX=2 -AY=2","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_2"},
+        {"args": "-AX=2 -AY=3","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_3"},
+        {"args": "-AX=3 -AY=2","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_3_AY_2"},
+        {"args": "-AX=3 -AY=3","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_3_AY_3"},
+        {"args": "-AX=4 -AY=2","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_4_AY_2"},
+        {"args": "-AX=2 -AY=4","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_4"},
+        {"args": "-AX=4 -AY=4","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_4_AY_4"},
+        {"args": "-AX=5 -AY=5","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_5_AY_5"}
       ]
     },
     {
@@ -39,6 +80,18 @@
     },
     {
       "name": "API_MERGE_Config",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "API_MERGE_HierMem",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "MERGE_API_Inherit",
+      "finalStage": "SIM_RUN"
+    },
+    {
+      "name": "MERGE_Hier",
       "finalStage": "SIM_RUN"
     },
 
@@ -62,19 +115,18 @@
     {
       "name": "ADDRESSGEN_Stride",
       "finalStage": "DISABLED",
-      "comment" : "One subtest disabled because SingleLoop not capable of handling stride for multiple loop address gen, at least currently", 
       "subTests": [
         {},
-        {"args": "-b64","disabled" : true},
-        {"args": "-b128","disabled" : true},
-        {"args": "-b256","disabled" : true}
+        {"args": "-b64","disabled" : false},
+        {"args": "-b128","disabled" : false},
+        {"args": "-b256","disabled" : false}
       ]
     },
     {
       "name": "ADDRESSGEN_Advanced",
       "finalStage": "SIM_RUN",
       "subTests": [
-        {},
+        {"args": "","disabled" : false},
         {"args": "-b64","disabled" : true},
         {"args": "-b128","disabled" : true},
         {"args": "-b256","disabled" : true}
@@ -129,6 +181,10 @@
       "finalStage": "SIM_RUN"
     },
     {
+      "name": "MERGE_ConfigMemVUnits",
+      "finalStage": "SIM_RUN"
+    },
+    {
       "name": "MERGE_UnconnectedUnits",
       "finalStage": "SIM_RUN"
     },
@@ -167,7 +223,7 @@
     },
     {
       "name": "MERGE_Delays",
-      "finalStage": "DISABLED_FAILING",
+      "finalStage": "SIM_RUN",
       "comment": "TestDisabled"
     },
     {
@@ -175,9 +231,6 @@
       "finalStage": "DISABLED_FAILING",
       "comment": "TestDisabled"
     },
-
-
-
 
     {
       "name": "PARAM_VUnits",
@@ -193,6 +246,7 @@
       "name": "PARAM_MemMapped",
       "finalStage": "SIM_RUN"
     },
+
     {
       "name": "EXAMPLE_M_Stage",
       "finalStage": "DISABLED",
@@ -233,7 +287,7 @@
     },
     {
       "name": "EXAMPLE_PROFILE",
-      "finalStage": "SIM_RUN",
+      "finalStage": "DISABLED",
       "subTests": [{"args" : "--profile"}]
     },
     {

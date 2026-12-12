@@ -1,3 +1,270 @@
+//
+// Temporary modules needed by other modules (mostly merge) to properly test stuff
+//
+
+module TEMP_SimpleConstToReg(){
+   Const a;
+   Reg b;
+#
+   a -> b;
+## 
+   config Init(x){
+      a.constant = x;
+   }
+
+   state Res{
+      res = b.currentValue;
+   }
+}
+
+module TEMP_SameConnection(){
+   Const a;
+   Reg b;
+#
+   sum = a + a;
+   sum -> b;
+##
+   config Init(x){
+      a.constant = x;
+   }
+
+   state Res{
+      res = b.currentValue;
+   }
+}
+
+module TEMP_GenParams #(X = 0)(){
+   Const a[X];
+   Reg b[X];
+#
+   for i 0..X {
+      a[i] -> b[i];
+   }
+##
+   config Init(){
+      gen i 0..X {
+         a[i].constant = i + 1;
+      }
+   }
+
+/*
+   state Result{
+      gen i 0..X{
+         res[i] = b[i].currentValue;
+      }
+   }
+*/
+}
+
+module TEMP_Delay #(X = 0)(){
+   Generator g;
+   Reg output;
+#
+   g{{X}} -> output;
+##
+   config Init(){
+      for x 0..128 {
+         g = x;
+      }
+   }
+
+   state Param{
+      res = X;
+   }
+
+   state Res{
+      res = output.currentValue;
+   }
+}
+
+module TEMP_Mem #(ID = 0)(){
+   Mem start;
+   Mem end;
+#
+   start -> end;
+##
+   config Init(length){
+      for x 0..length {
+         start.out0 = x;
+         end.in0 = x;
+      }
+   }
+
+   mem LoadData(addr: Buffer,length){
+      for x 0..length {
+         start[x] = addr[x];
+      }
+   }
+
+   mem SaveData(addr: Buffer,length){
+      for x 0..length{
+         addr[x] = end[x];
+      }
+   }
+}
+
+module TEMP_VUnits(){
+   VRead read;
+   VWrite write;
+#
+   read -> write;
+##
+   config Init(readAddr: Buffer,writeAddr: Buffer,length){
+      for x 0..length{
+         read = readAddr[x];
+         writeAddr[x] = write;
+      }
+   }
+}
+
+module TEMP_ConfigMemVUnits(){
+   TEMP_SimpleConstToReg a;
+   TEMP_Mem b;
+   TEMP_VUnits c;
+#
+##
+   config InitConfig = inherit a.Init;
+   config InitMem = inherit b.Init;
+   config InitVUnits = inherit c.Init;
+
+   mem LoadData = inherit b.LoadData;
+   mem SaveData = inherit b.SaveData;
+
+   state Res{
+      res = a.Res.res;
+   }
+}
+
+module TEST_CharFunc(){
+   CharFunc f;
+   VWrite w;
+#
+   f -> w;
+##
+   config Init(addr: Buffer){
+      f.max_value = 10;
+
+      for x 0..20{
+         addr[x] = w;
+      }
+
+      for y 0..2 {
+         for x 0..2{
+            f = 3 * x + 4 * y; // 0,3,4,7
+         }
+      }
+   }
+}
+
+//
+// MERGE
+//
+
+merge MERGE_ConfigMemVUnits(){
+   TEMP_SimpleConstToReg a;
+   TEMP_Mem b;
+   TEMP_VUnits c;
+
+   config InitConfig = inherit a.Init;
+   config InitMem = inherit b.Init;
+   config InitVUnits = inherit c.Init;
+
+   mem LoadData = inherit b.LoadData;
+   mem SaveData = inherit b.SaveData;
+
+   state Res{
+      res = a.Res.res;
+   }
+}
+
+merge MERGE_Hier(){
+   TEMP_ConfigMemVUnits a;
+   TEMP_SimpleConstToReg b;
+
+   config InitConfig = inherit a.InitConfig;
+   config InitMem = inherit a.InitMem;
+   config InitVUnits = inherit a.InitVUnits;
+
+   mem LoadData = inherit a.LoadData;
+   mem SaveData = inherit a.SaveData;
+
+   config InitSimple = inherit b.Init;
+
+   state Res{
+      res = a.Res.res;
+      resSmple = b.Res.res;
+   }
+}
+
+merge API_MERGE_HierMem(){
+   TEMP_Mem #(.ID(0)) a;
+   TEMP_Mem #(.ID(1)) b;
+
+   config InitA = inherit a.Init;
+   config InitB = inherit b.Init;
+
+   mem LoadDataA = inherit a.LoadData;
+   mem LoadDataB = inherit b.LoadData;
+   mem SaveDataA = inherit a.SaveData;
+   mem SaveDataB = inherit b.SaveData;
+}
+
+//
+// API - Testing user config/mem/state functions 
+//
+
+module API_HierarchicalState(){
+   TEMP_SimpleConstToReg a;
+#
+##
+   config Init(){
+      a.Init(5);
+   }
+
+   state Res{
+      asStruct = a.Res;
+      asField = a.Res.res;
+   }
+}
+
+module API_Inherit(){
+   TEMP_SimpleConstToReg a;
+#
+##
+   config Init = inherit a.Init;
+
+   state Res{
+      res = a.Res.res;
+   }
+}
+
+merge MERGE_API_Inherit(){
+   TEMP_Delay #(.X(2)) d2;
+   TEMP_Delay #(.X(5)) d5;
+
+   config InitD2 = inherit d2.Init;
+   config InitD5 = inherit d5.Init;
+
+   state Res{
+      p0 = d2.Param;
+      p1 = d5.Param;
+      r0 = d2.Res;
+      r1 = d5.Res;
+   } 
+}
+
+merge MERGE_SameModuleDifferentParams #(PARAM=1) (){
+   TEMP_GenParams #(.X(PARAM)) a;
+   TEMP_GenParams #(.X(2)) b;
+
+   config InitA(){
+      a.Init();
+   }
+   config InitB(){
+      b.Init();
+   }
+}
+
 module API_GenLoops(){
    Const a[2];
    Reg b[2];
@@ -193,7 +460,7 @@ module API_DivWorkGrid #(X = 2,Y = 2) (){
    myAccum -> output;
 ##
 
-   config Conv(addr: Buffer,kernelW,kernelH,inputImageW,xSize){
+   config debug Conv(addr: Buffer,kernelW,kernelH,inputImageW,xSize){
       myAccum.strideMinusOne = (RangeSize(0,kernelH,Y,0) * RangeSize(0,kernelW,X,0)) - 1;
 
       gen y 0..Y {
@@ -232,6 +499,18 @@ module API_DivWorkGrid #(X = 2,Y = 2) (){
       for x 0..size {
          output = addr[Duty(x,RangeSize(0,kernelH,Y,0) * RangeSize(0,kernelW,X,0))];
       }
+   }
+}
+
+
+module API_FixedParams(){
+   API_DivWorkGrid #(.X(3),.Y(3)) conv;
+#
+##
+   config Init(features: Buffer,weights: Buffer,output: Buffer){
+      conv.Conv(features,3,3,3,3);
+      conv.Weight(weights,3,3,3);
+      conv.Out(output,1,3,3);
    }
 }
 
@@ -670,21 +949,6 @@ module EXAMPLE_Empty(){
 #
 }
 
-module EXAMPLE_UnconnectedUnit(){
-   Const a;
-   Reg b;
-#
-   a -> b;
-## 
-   config Init(x){
-      a.constant = x;
-   }
-
-   state Res{
-      res = b.currentValue;
-   }
-}
-
 module EXAMPLE_UnconnectedUnit2(){
    Const a;
    PipelineRegister r;
@@ -703,7 +967,7 @@ module EXAMPLE_UnconnectedUnit2(){
 }
 
 merge MERGE_UnconnectedUnits(){
-   EXAMPLE_UnconnectedUnit a;
+   TEMP_SimpleConstToReg a;
    EXAMPLE_UnconnectedUnit2 b;
 
    config InitA(){
@@ -1047,44 +1311,23 @@ module MERGE_SameTypeChildren(){
 #
 }
 
-/*
-module MERGE_ModuleWithMultipleMerged(){
-   MERGE_Simple child0;
-   MERGE_TwoLevels child1;
-   MERGE_SameTypeChildren child2;
-#
-}
+merge MERGE_Delays(){
+   TEMP_Delay #(.X(2)) d2;
+   TEMP_Delay #(.X(5)) d5;
 
-merge MERGE_HighComplexity = MERGE_ModuleWithMultipleMerged | MERGE_SameTypeChildren;
-*/
-
-module TestMergeDelay1(){
-   Mem m;
-   Reg output;
-#
-   m{{3}} -> output;
-##
-   config Linear(xWidth){
-      for x 0..xWidth {
-         m.out0 = x;
-      }
+   config InitD2(){
+      d2.Init();
+   }
+   config InitD5(){
+      d5.Init();
+   }
+   state Res{
+      p0 = d2.Param;
+      p1 = d5.Param;
+      r0 = d2.Res;
+      r1 = d5.Res;
    }
 }
-
-module TestMergeDelay2(){
-   Mem m;
-   Reg output;
-#
-   m{{5}} -> output;
-##
-   config Linear(xWidth){
-      for x 0..xWidth {
-         m.out0 = x;
-      }
-   }
-}
-
-merge MERGE_Delays = TestMergeDelay1 | TestMergeDelay2;
 
 module TestDoubleMerge00(){
    Const x00;
@@ -1257,16 +1500,16 @@ module DATABUS_MultipleTransfers(){
 }
 
 module EXAMPLE_PROFILE(){
-   VRead read;
-   VWrite write;
+   TEMP_Delay #(.X(10)) cycle10;
 #
-   read -> write;
 ##
-   config Simple(inAddr : Buffer,outAddr : Buffer,width){
-      for x 0..width {
-         read = inAddr[x];
-         write = outAddr[x];
-      }
+   config Init(){
+      cycle10.Init();
+   }
+
+   state Res{
+      result = cycle10.Res.res;
+      expected = cycle10.Param.res;
    }
 }
 
@@ -2468,6 +2711,92 @@ module ADDRESSGEN_Simple(){
       for y 0..yWidth {
          for x 0..xWidth {
             output = addr[y * shift + x];
+         }
+      }
+   }
+}
+
+module TEST_StrobeGen(){
+   StrobeGen g;
+   VWrite w;
+#
+   g -> w;
+##
+   config Test1(addr: Buffer){
+      for x 0..4{
+         addr[x] = w;
+      }
+   }
+}
+
+module ADDRESSGEN_StridedOutput(){
+   Generator g;
+   VWrite w;
+# 
+   g -> w;
+##
+   config Simple(addr: Buffer,stride){
+      for x 1..1024{
+         g = x;
+      }
+
+      for x 0..2 {
+         w = addr[Duty(x * 3,stride)];
+      }      
+   }
+
+   config Init1(addr: Buffer,yWidth,xWidth,imageWidth,stride){
+      for x 1..1024{
+         g = x;
+      }
+
+      for y 0..yWidth{
+         for x 0..xWidth{
+            w = addr[Duty(y * imageWidth + x,stride)];
+         }
+      }
+   }
+
+   config Init2(addr: Buffer,yWidth,xWidth,imageWidth,stride){
+      for x 1..1024{
+         g = x;
+      }
+
+      for z 0..2{
+         for y 0..yWidth{
+            for x 0..xWidth{
+               w = addr[Duty(y * imageWidth + x + z * 2,stride)];
+            }
+         }
+      }
+   }
+
+   config Init3(addr: Buffer,yWidth,xWidth,imageWidth,stride){
+      for x 1..1024{
+         g = x;
+      }
+
+      for z 0..2{
+         for y 0..yWidth{
+            for x 0..xWidth{
+               w = addr[Duty((y + z * 2) * imageWidth + x + z * 2,stride)];
+            }
+         }
+      }
+   }
+
+   config Init4(addr: Buffer){
+      for x 1..1024{
+         g = x;
+      }
+
+      for w 0..2{
+         for z 0..2{
+            for y 0..2{
+               for x 0..2{
+                  w = addr[x + y * 4 + z * 10 + w * 16];
+               }
+            }
          }
       }
    }

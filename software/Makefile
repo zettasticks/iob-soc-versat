@@ -46,7 +46,7 @@ INCLUDES ?=-I. -Isrc
 #########################################
 
 # compiler flags
-EMUL_CFLAGS ?=-g -std=gnu99 -march=native
+EMUL_CFLAGS ?=-g -DPC -std=gnu99 -march=native
 
 CONSOLE_CMD ?=rm -f soc2cnsl cnsl2soc; ../scripts/console.py -L
 
@@ -91,7 +91,7 @@ debug:
 #########################################
 
 test.o: src/test.cpp 
-	g++ -g -c -o $@ $< -O2 -march=native $(EMUL_INCLUDES)
+	g++ -g -DPC -c -o $@ $< -O2 -march=native $(EMUL_INCLUDES)
 
 fw_emul: $(EMUL_HDR) $(EMUL_SRC) test.o libaccel.a
 	gcc -o $@ -O2 $(EMUL_CFLAGS) $(EMUL_INCLUDES) $(abspath $(EMUL_SRC)) test.o libaccel.a -lm -lstdc++ #-lgcc -lc -lm -ldl 

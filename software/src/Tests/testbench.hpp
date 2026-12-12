@@ -8,6 +8,8 @@
 #include <cassert>
 #include <cstring>
 
+#define SIZEOF_POINTER ((UINTPTR_MAX / 255) % 255)
+
 extern "C" {
 #include "iob-uart.h"
 #include "printf.h"
@@ -174,6 +176,7 @@ Array<T> ArrayJoin(Array<T> f,Array<T> s,Arena* out){
 // Some tests are easier to write if we can separate expected from got generation
 
 enum TestValueType {TestValueType_INTEGER,
+                    TestValueType_IPTR,
                     TestValueType_UNSIGNED,
                     TestValueType_FLOAT,
                     TestValueType_STRING,
@@ -190,6 +193,7 @@ struct TestValueSimples : public TestValue{
     int i;
     unsigned int u;
     float f;
+    iptr ip;
   };
 };
 
@@ -336,6 +340,9 @@ static bool TestValueEqual(TestValue* v1,TestValue* v2){
   case TestValueType_INTEGER:{
     res = (s1->i == s2->i);
   }break;
+  case TestValueType_IPTR:{
+    res = (s1->ip == s2->ip);
+  } break;
   case TestValueType_UNSIGNED:{
     res = (s1->u == s2->u);
   }break;
@@ -438,6 +445,9 @@ static void PrintTestValue(TestValue* toPrint,TestValue* toCompare){
   case TestValueType_INTEGER:{
     printf("%d ",val->i);
   }break;
+  case TestValueType_IPTR:{
+    printf("%lld ",val->ip);
+  }break;
   case TestValueType_UNSIGNED:{
     printf("%u ",val->u);
   }break;
@@ -461,6 +471,14 @@ TestValue* PushTestValue(Arena* arena,int val,const char* marker){
   s->size = sizeof(TestValueSimples); s->i = val; s->marker = marker; s->type = TestValueType_INTEGER;
   return s;
 }
+
+#if SIZEOF_POINTER == 8
+TestValue* PushTestValue(Arena* arena,iptr val,const char* marker){
+  TestValueSimples* s = (TestValueSimples*) PushBytes(arena,sizeof(TestValueSimples));
+  s->size = sizeof(TestValueSimples); s->ip = val; s->marker = marker; s->type = TestValueType_IPTR;
+  return s;
+}
+#endif
 
 TestValue* PushTestValue(Arena* arena,unsigned int val,const char* marker){
   TestValueSimples* s = (TestValueSimples*) PushBytes(arena,sizeof(TestValueSimples));
@@ -503,6 +521,21 @@ static void Assert_Eq(int got,int expected,const char* marker = ""){
   PushTestValue(&expectedArena,expected,marker);
   PushTestValue(&gotArena     ,got,marker);
 }
+
+#if SIZEOF_POINTER == 8
+static void Assert_Eq(iptr got,iptr expected,const char* marker = ""){
+  PushTestValue(&expectedArena,expected,marker);
+  PushTestValue(&gotArena     ,got,marker);
+}
+static void Assert_Eq(iptr got,int expected,const char* marker = ""){
+  PushTestValue(&expectedArena,(iptr) expected,marker);
+  PushTestValue(&gotArena     ,got,marker);
+}
+static void Assert_Eq(int got,iptr expected,const char* marker = ""){
+  PushTestValue(&expectedArena,expected,marker);
+  PushTestValue(&gotArena     ,(int) got,marker);
+}
+#endif
 
 static void Assert_Eq(unsigned int got,unsigned int expected,const char* marker = ""){
   PushTestValue(&expectedArena,expected,marker);
@@ -675,11 +708,11 @@ extern "C" int RunTest(int versatBase){
 
       if(!TestValueEqual(testExpected,testGot)){
         printf("===== Index: %d\n",i);
-        printf("Expected: ");
-        PrintTestValue(testExpected,testGot);
-        printf("\n");
-        printf("Got:      ");
+        printf("LeftVal : ");
         PrintTestValue(testGot,testExpected);
+        printf("\n");
+        printf("RightVal: ");
+        PrintTestValue(testExpected,testGot);
         printf("\n");
         valuesToShow -= 1;
       }

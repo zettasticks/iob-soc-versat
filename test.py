@@ -98,6 +98,9 @@ SIM = False
 # This only affects the TestCacheGood. The normal TestCache is always being deleted and overwritten.
 SAVE_ENABLED = False
 
+SINGLE_TEST = False
+PRINT_SINGLE_TEST = True
+
 amountOfThreads = 8
 
 COLOR_BASE = "\33[0m"
@@ -230,6 +233,7 @@ class TestInfo:
     accelData: VersatAcceleratorData | None = None
     cached: bool = False
     marked: TestMark = TestMark()
+    folderName: str = None
 
     def __eq__(self, other):
         # Need to override eq so that we do not enter a loop because of the parent variable
@@ -260,7 +264,7 @@ class TestInfo:
         if args and len(args) > 0:
             sanitizedArgs = args.replace("--", "_")
             sanitizedArgs = sanitizedArgs.replace("-", "_")
-            sanitizedArgs = sanitizedArgs.replace(" ", "_")
+            sanitizedArgs = sanitizedArgs.replace(" ", "")
             sanitizedArgs = sanitizedArgs.replace("=", "_")
             name = name + sanitizedArgs
 
@@ -394,8 +398,11 @@ def ParseJson(jsonInfo, jsonData):
         else:
             for subTest in subTests:
                 args = subTest["args"] if "args" in subTest else None
+                folderName = subTest["folderName"] if "folderName" in subTest else None
                 test = TestInfo(info, finalStage, args)
                 disabled = subTest["disabled"] if "disabled" in subTest else False
+
+                test.folderName = folderName
 
                 trueName = test.NameWithArgsEmbedded()
 
@@ -672,43 +679,58 @@ def ComputeFilesTokenSizeAndHash(files):
         return Error(ErrorType.PROGRAM_ERROR, ErrorSource.HASHER), -1, -1
 
 
-def GetTestFolderName(testName, extraArgs, timeout=2):
-    result = None
-    try:
-        command = " ".join(
-            ["make", "test-folder", f"TEST={testName}", extraArgs if extraArgs else ""]
-        )
+def GetTestFolderName(test, testName, extraArgs, timeout=2):
+    result = ""
 
-        print("\n\nTEST", command)
+    if test.folderName:
+        result = test.folderName
+    else:
+        try:
+            command = " ".join(
+                [
+                    "make",
+                    "test-folder",
+                    f"TEST={testName}",
+                    extraArgs if extraArgs else "",
+                ]
+            )
 
-        result = sp.run(command, capture_output=True, shell=True, timeout=timeout)
-    except sp.TimeoutExpired as t:
-        return Error(ErrorType.TIMEOUT, ErrorSource.MAKEFILE), GenerateProgramOutput(
-            command, t
-        )
-    except Exception as e:
-        print(f"Except on calling makefile:{e}")
-        return Error(ErrorType.EXCEPT, ErrorSource.MAKEFILE), ""
+            if SINGLE_TEST and PRINT_SINGLE_TEST:
+                print("GetTestFolderNameCommand:", command)
 
-    returnCode = result.returncode
+            result = sp.run(command, capture_output=True, shell=True, timeout=timeout)
+        except sp.TimeoutExpired as t:
+            return Error(
+                ErrorType.TIMEOUT, ErrorSource.MAKEFILE
+            ), GenerateProgramOutput(command, t)
+        except Exception as e:
+            print(f"Except on calling makefile:{e}")
+            return Error(ErrorType.EXCEPT, ErrorSource.MAKEFILE), ""
 
-    assert returnCode == 0
+        returnCode = result.returncode
 
-    decoder = codecs.getdecoder("utf-8")
-    output = "" if result.stdout == None else decoder(result.stdout)[0]
+        assert returnCode == 0
 
-    return output.strip()
+        decoder = codecs.getdecoder("utf-8")
+        result = "" if result.stdout == None else decoder(result.stdout)[0]
+        result = result.strip()
+
+    if SINGLE_TEST and PRINT_SINGLE_TEST:
+        print("TestFolderName:", result)
+
+    return result
 
 
 # Probably do not want to use makefile, but for now...
-def RunMakefile(target, testName, extraArgs, timeout=60):
+def RunMakefile(target, testName, extraArgs, timeout=180):
     result = None
     try:
         command = " ".join(
             ["make", target, f"TEST={testName}", extraArgs if extraArgs else ""]
         )
 
-        print("\n\n\nMAKE:", command)
+        if SINGLE_TEST and PRINT_SINGLE_TEST:
+            print("MakefileCommand:", command)
 
         result = sp.run(command, capture_output=True, shell=True, timeout=timeout)
     except sp.TimeoutExpired as t:
@@ -757,17 +779,15 @@ def PerformTest(test):
     if test.args:
         makefileArg = ParseVersatArgsIntoMakefile(test.args)
 
-    print("\n\nARGS:", makefileArg)
+    testFolderName = GetTestFolderName(test, testName, makefileArg)
+
+    if makefileArg:
+        makefileArg = makefileArg + " " + 'CUSTOM_FOLDER_NAME="' + testFolderName + '"'
+    else:
+        makefileArg = 'CUSTOM_FOLDER_NAME="' + testFolderName + '"'
 
     stage = test.stage
     if stage == Stage.PC_EMUL:
-        testFolderName = GetTestFolderName(trueName, makefileArg)
-        print("TEST_FOLDER_NAME:", testFolderName)
-
-        makefileArg = makefileArg + " " + "CUSTOM_FOLDER_NAME=" + testFolderName
-
-        print("MakefileArg:", makefileArg)
-
         # TODO: The fast rules appear to not work correctly.
         #       Would like to have this working but already spent too much time on this
         if False and os.path.isdir(testFolderName):
@@ -1345,6 +1365,9 @@ if __name__ == "__main__":
     if len(allTests) == 0:
         print("No tests found")
         sys.exit(0)
+
+    if len(allTests) == 1:
+        SINGLE_TEST = True
 
     MAX_NAME_LENGTH = CalculateMaxLengthOfTestNames(allTests)
 

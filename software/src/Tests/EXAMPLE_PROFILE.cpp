@@ -1,31 +1,24 @@
 #include "testbench.hpp"
 
-#define SIZE 1234
-
 void SingleTest(Arena* arena){
-  int* input = (int*) PushBytes(arena,sizeof(int) * SIZE * 2);
-  int* output = (int*) PushBytes(arena,sizeof(int) * SIZE * 2);
-
-  for(int i = 0; i < SIZE; i++){
-    input[i] = i + 1;
-  }
-
-  VersatProfileReset();
-
-  EXAMPLE_PROFILE_Simple(input,output,SIZE);
+  EXAMPLE_PROFILE_Init();
 
   RunAccelerator(1);
 
-  accelConfig->read.enabled = 0;
-  accelConfig->write.enabled = 0;
+  VersatProfileReset();
 
-  RunAccelerator(2);
+  RunAccelerator(1);
 
-  VersatProfile p = VersatProfileGet();
+  VersatProfile profile = VersatProfileGet();
+  Assert_Eq((iptr) profile.runCount,1);
+  Assert_Eq((iptr) profile.runningCycles,12);
 
-  VersatPrintProfile(p);
+  RunAccelerator(1);
 
-  // TODO: Since pc-emul basically does nothing right now, we cannot actually Assert the values returned.
-  //       We might eventually add some logic to pc-emul and we could put some asserts in here but for now we mostly care about the textual output in sim-run
-  Assert_Eq(0,0);
+  Assert_Eq(EXAMPLE_PROFILE_Res().result,EXAMPLE_PROFILE_Res().expected);
+
+  VersatProfileReset();
+  profile = VersatProfileGet();
+  Assert_Eq(profile.runCount,0);
+  Assert_Eq(profile.runningCycles,0);
 }

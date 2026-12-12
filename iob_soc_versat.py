@@ -63,7 +63,10 @@ def GetBuildDir(name):
         sanitized = sanitized.replace("=", "_")
 
     # TODO: Remove default test and use the version string if not running a test
-    return os.path.realpath(f"../{name}_V0.70_{testName}_{sanitized}")
+    result = os.path.realpath(f"../{name}_V0.70_{testName}_{sanitized}")
+
+    print("IOB_SOC_VERSAT_BuildDir:", result, file=sys.stderr)
+    return result
 
 
 class iob_soc_versat(iob_soc):

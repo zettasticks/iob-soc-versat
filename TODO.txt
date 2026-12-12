@@ -1,0 +1,1 @@
+To properly test merge stuff we need randomize wether units are merged or not.
