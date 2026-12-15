@@ -56,14 +56,14 @@
       "finalStage": "SIM_RUN",
       "comment": "Disable since the change to removing extraComputations caused this to fail. Need to check later",
       "subTests": [
-        {"args": "-AX=2 -AY=2","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_2"},
-        {"args": "-AX=2 -AY=3","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_3"},
-        {"args": "-AX=3 -AY=2","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_3_AY_2"},
-        {"args": "-AX=3 -AY=3","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_3_AY_3"},
-        {"args": "-AX=4 -AY=2","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_4_AY_2"},
-        {"args": "-AX=2 -AY=4","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_4"},
-        {"args": "-AX=4 -AY=4","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_4_AY_4"},
-        {"args": "-AX=5 -AY=5","disabled" : true,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_5_AY_5"}
+        {"args": "-AX=2 -AY=2","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_2"},
+        {"args": "-AX=2 -AY=3","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_3"},
+        {"args": "-AX=3 -AY=2","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_3_AY_2"},
+        {"args": "-AX=3 -AY=3","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_3_AY_3"},
+        {"args": "-AX=4 -AY=2","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_4_AY_2"},
+        {"args": "-AX=2 -AY=4","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_2_AY_4"},
+        {"args": "-AX=4 -AY=4","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_4_AY_4"},
+        {"args": "-AX=5 -AY=5","disabled" : false,"folderName" : "../iob_soc_versat_V0.70_API_DivWorkGrid_b32_AX_5_AY_5"}
       ]
     },
     {

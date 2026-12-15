@@ -14,8 +14,11 @@ void CalculateConv(float* output,float* features,float* weights,int size,int ima
 
 void SingleTest(Arena* arena){
    int kernelSize = 3;
-   int imageSize = 3;
+   int imageSize = 4;
    int xSize = 2;
+
+   auto params = API_DivWorkGrid_Params();
+   printf("X: %d | Y: %d\n",params.x,params.y);
 
 #if 1
    float features[] = {1.0f,2.0f,3.0f,4.0f,
@@ -38,8 +41,6 @@ void SingleTest(Arena* arena){
    int kernelW = kernelSize;
    int kernelH = kernelSize;
 
-   int stride = 4;
-
    API_DivWorkGrid_Conv(features,kernelW,kernelH,imageSize,xSize);
    API_DivWorkGrid_Weight(weights,kernelW,kernelH,xSize);
    API_DivWorkGrid_Out(computedVersat,2,kernelW,kernelH);
@@ -50,7 +51,7 @@ void SingleTest(Arena* arena){
    for(int x = 0; x < xSize; x++){
       CalculateConv(computedSoft,features,weights,kernelSize,imageSize,x);
    }
-   CalculateConv(computedSoft,features,weights,kernelSize,imageSize,0);
+   //CalculateConv(computedSoft,features,weights,kernelSize,imageSize,0);
 
    for(int x = 0; x < xSize; x++){
       printf("%f %f\n",computedSoft[x],computedVersat[x]);

@@ -12,7 +12,7 @@ module TEMP_SimpleConstToReg(){
       a.constant = x;
    }
 
-   state Res{
+   state Res(){
       res = b.currentValue;
    }
 }
@@ -28,7 +28,7 @@ module TEMP_SameConnection(){
       a.constant = x;
    }
 
-   state Res{
+   state Res(){
       res = b.currentValue;
    }
 }
@@ -48,7 +48,7 @@ module TEMP_GenParams #(X = 0)(){
    }
 
 /*
-   state Result{
+   state Result(){
       gen i 0..X{
          res[i] = b[i].currentValue;
       }
@@ -68,11 +68,11 @@ module TEMP_Delay #(X = 0)(){
       }
    }
 
-   state Param{
+   state Param(){
       res = X;
    }
 
-   state Res{
+   state Res(){
       res = output.currentValue;
    }
 }
@@ -130,7 +130,7 @@ module TEMP_ConfigMemVUnits(){
    mem LoadData = inherit b.LoadData;
    mem SaveData = inherit b.SaveData;
 
-   state Res{
+   state Res(){
       res = a.Res.res;
    }
 }
@@ -172,7 +172,7 @@ merge MERGE_ConfigMemVUnits(){
    mem LoadData = inherit b.LoadData;
    mem SaveData = inherit b.SaveData;
 
-   state Res{
+   state Res(){
       res = a.Res.res;
    }
 }
@@ -190,7 +190,7 @@ merge MERGE_Hier(){
 
    config InitSimple = inherit b.Init;
 
-   state Res{
+   state Res(){
       res = a.Res.res;
       resSmple = b.Res.res;
    }
@@ -221,7 +221,7 @@ module API_HierarchicalState(){
       a.Init(5);
    }
 
-   state Res{
+   state Res(){
       asStruct = a.Res;
       asField = a.Res.res;
    }
@@ -233,7 +233,7 @@ module API_Inherit(){
 ##
    config Init = inherit a.Init;
 
-   state Res{
+   state Res(){
       res = a.Res.res;
    }
 }
@@ -245,7 +245,7 @@ merge MERGE_API_Inherit(){
    config InitD2 = inherit d2.Init;
    config InitD5 = inherit d5.Init;
 
-   state Res{
+   state Res(){
       p0 = d2.Param;
       p1 = d5.Param;
       r0 = d2.Res;
@@ -279,34 +279,41 @@ module API_GenLoops(){
       }
    }
 
-   state Res{
+   state Res(){
       r0 = b[0].currentValue;
       r1 = b[1].currentValue;
    }
 }
 
-module API_Functions(){
-   Const a[5];
-   Reg b[5];
+module API_Functions #(X=2,Y=2) (){
 #
-   for i 0..5 {
-      a[i] -> b[i];
-   }
 ##
-   config Init(x,y,z,w){
-      a[0].constant = RangeSize(0,5,2,0);
-      a[1].constant = RangeSize(x,5,2,0);
-      a[2].constant = RangeSize(0,y,2,0);
-      a[3].constant = RangeSize(0,5,z,0);
-      a[4].constant = RangeSize(0,5,2,w);
-   }
+   state Res(A,B,C,D){
+      size = RangeSize(A,B,C,D);
+      low = RangeLow(A,B,C,D);
+      high = RangeHigh(A,B,C,D);
 
-   state Res{
-      r0 = b[0].currentValue;
-      r1 = b[1].currentValue;
-      r2 = b[2].currentValue;
-      r3 = b[3].currentValue;
-      r4 = b[4].currentValue;
+      size2 = RangeSize(A,B,C,D) + 1;
+      low2 = RangeLow(A,B,C,D) + 1;
+      high2 = RangeHigh(A,B,C,D) + 1;
+
+      size3 = RangeSize(A,B,C,D) * 2;
+      low3 = RangeLow(A,B,C,D) * 2;
+      high3 = RangeHigh(A,B,C,D) * 2;
+
+      // A = kernelH
+      // B = kernelW
+      // C = y
+      // D = x
+      t1 = (RangeSize(0,A,Y,0) * RangeSize(0,B,X,0)) - 1;
+      t2 = RangeLow(0,A,Y,C);
+      t3 = RangeHigh(0,A,Y,C);
+      t4 = RangeLow(0,B,X,D);
+      t5 = RangeHigh(0,B,X,D);
+      t6 = (RangeSize(0,A,Y,0) * RangeSize(0,B,X,0));
+      t7 = (RangeSize(0,A,Y,C) * RangeSize(0,B,X,D));
+      t8 = RangeSize(0,A,Y,0);
+      t9 = RangeSize(0,B,X,0);
    }
 }
 
@@ -327,7 +334,7 @@ module GRAPH_RangeConnections(){
       a[1][1].constant = 4;
    }
 
-   state Result{
+   state Result(){
       r0 = b[0][0].currentValue;
       r1 = b[0][1].currentValue;
       r2 = b[1][0].currentValue;
@@ -343,7 +350,7 @@ merge API_MERGE_Config(){
       a.Simple(5);
    }
 
-   state Result{
+   state Result(){
       res = a.Result;
    }
 }
@@ -418,7 +425,7 @@ module API_Config(){
       }
    }
 
-   state Result{
+   state Result(){
       res = r1.currentValue;
       res2 = r2.currentValue;
    }
@@ -436,7 +443,7 @@ module API_Config2(){
       c.constant = x;
    }
 
-   state Result{
+   state Result(){
       res = r.currentValue;
    }
 }
@@ -484,7 +491,6 @@ module API_DivWorkGrid #(X = 2,Y = 2) (){
             for xPos 0..xSize {
                for ky RangeLow(0,kernelH,Y,y)..RangeHigh(0,kernelH,Y,y) {
                   for kx RangeLow(0,kernelW,X,x)..RangeHigh(0,kernelW,X,x) {
-                     //weights[y][x] = addr[Duty(ky * kernelW + kx,(RangeSize(0,kernelH,Y,0) * RangeSize(0,kernelW,X,0)) / (RangeSize(0,kernelH,Y,y) * RangeSize(0,kernelW,X,x)))];
                      weights[y][x] = addr[ky * kernelW + kx];
                      weights[y][x].workSize = (RangeSize(0,kernelH,Y,0) * RangeSize(0,kernelW,X,0));
                      weights[y][x].work = (RangeSize(0,kernelH,Y,y) * RangeSize(0,kernelW,X,x));
@@ -499,6 +505,11 @@ module API_DivWorkGrid #(X = 2,Y = 2) (){
       for x 0..size {
          output = addr[Duty(x,RangeSize(0,kernelH,Y,0) * RangeSize(0,kernelW,X,0))];
       }
+   }
+
+   state Params(){
+      x = X;
+      y = Y;
    }
 }
 
@@ -537,7 +548,7 @@ module API_DivWorkTest #(X = 2) (){
       }
    }
 
-   state XVal{
+   state XVal(){
       divVal = X;
    }
 }
@@ -671,7 +682,7 @@ module API_DivWork #(X = 7) (){
       }
    }
 
-   state XVal{
+   state XVal(){
       divVal = X;
    }
 }
@@ -809,7 +820,7 @@ module API_Simple(){
       c.constant = x;
    }
 
-   state Result{
+   state Result(){
       res = r.currentValue;
    }
 }
@@ -834,7 +845,7 @@ module API_Composite(){
       m.Dump(sameName,width);
    }
 
-   state Result{
+   state Result(){
       resA = a.Result;
       resB = b.Result;
    }
@@ -862,7 +873,7 @@ module PARAM_Simple(){
 #
    c -> r;
 ##
-   state Result{
+   state Result(){
       res = r.currentValue;
    }
 }
@@ -883,7 +894,7 @@ module PARAM_MemMapped(){
       }
    }
 
-   state Result{
+   state Result(){
       res = r.currentValue;
    }
 }
@@ -894,7 +905,7 @@ module PARAM_Temp1(){
 #
    c -> r;
 ##
-   state Result{
+   state Result(){
       res = r.currentValue;
    }
 }
@@ -961,7 +972,7 @@ module EXAMPLE_UnconnectedUnit2(){
       a.constant = x;
    }
 
-   state Res{
+   state Res(){
       res = b.currentValue;
    }
 }
@@ -978,7 +989,7 @@ merge MERGE_UnconnectedUnits(){
       b.Init(y);
    }
 
-   state Res{
+   state Res(){
       r0 = a.Res;
       r1 = b.Res;
    }
@@ -1220,7 +1231,7 @@ module TestMergeChild1(){
       y.constant = b;
    }
 
-   state Result{
+   state Result(){
       res = output.currentValue;
    }
 }
@@ -1238,7 +1249,7 @@ module TestMergeChild2(){
       b.constant = t2;
    }
 
-   state Result{
+   state Result(){
       res = output.currentValue;
    }
 }
@@ -1253,7 +1264,7 @@ merge MERGE_Simple(){
    config Init2(a,b){
       z.Init(a,b);
    }
-   state Result{
+   state Result(){
       res1 = w.Result;
       res2 = z.Result;
    }
@@ -1321,7 +1332,7 @@ merge MERGE_Delays(){
    config InitD5(){
       d5.Init();
    }
-   state Res{
+   state Res(){
       p0 = d2.Param;
       p1 = d5.Param;
       r0 = d2.Res;
@@ -1507,7 +1518,7 @@ module EXAMPLE_PROFILE(){
       cycle10.Init();
    }
 
-   state Res{
+   state Res(){
       result = cycle10.Res.res;
       expected = cycle10.Param.res;
    }
@@ -1957,7 +1968,7 @@ module GRAPH_SimpleLoop(){
    config Simple(x){
       c.constant = x;
    }
-   state Result{
+   state Result(){
       res = output.currentValue;
    }
 }
@@ -1992,7 +2003,7 @@ module MERGE_BufferTemp1(){
       }
    }
 
-   state Read{
+   state Read(){
       res = c.currentValue;
    }
 }
@@ -2015,7 +2026,7 @@ module MERGE_BufferTemp2(){
       }
    }
 
-   state Read{
+   state Read(){
       res = c.currentValue;
    }
 }
@@ -2405,7 +2416,7 @@ module EXAMPLE_Variety1(){
       }
    }
 
-   state Result{
+   state Result(){
       res = reg.currentValue;
    }
 }
@@ -2840,7 +2851,7 @@ module ADDRESSGEN_NonZeroStart(){
       }
    }
 
-   state Result{
+   state Result(){
       res = output.currentValue;
    }
 }
